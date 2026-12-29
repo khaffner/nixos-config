@@ -20,29 +20,6 @@ run_git_pull() {
   nix-shell -p git --run "git -C '$repo_root' pull --ff-only"
 }
 
-ensure_home_manager_channel() {
-  if nix-channel --list 2>/dev/null | grep -q '^home-manager'; then
-    echo "Home Manager channel already present."
-    return 0
-  fi
-
-  local version
-  if command -v nixos-version >/dev/null 2>&1; then
-    version="$(nixos-version 2>/dev/null | cut -d. -f1-2)"
-  else
-    version="$(grep '^VERSION_ID=' /etc/os-release 2>/dev/null | cut -d'"' -f2 | cut -d. -f1-2)"
-  fi
-
-  if [[ -z "$version" ]]; then
-    echo "Unable to detect the current NixOS version to add the Home Manager channel." >&2
-    exit 1
-  fi
-
-  echo "Adding Home Manager channel for NixOS $version..."
-  nix-channel --add "https://github.com/nix-community/home-manager/archive/release-${version}.tar.gz" home-manager
-  nix-channel --update
-}
-
 choose_config_file() {
   local host_name="${1:-$(hostname 2>/dev/null || uname -n 2>/dev/null || echo unknown)}"
   local default_candidate="configuration-${host_name}.nix"
@@ -78,20 +55,17 @@ choose_config_file() {
 
 main() {
   run_git_pull || exit 1
-  ensure_home_manager_channel || exit 1
 
   local host_name
   host_name="$(hostname 2>/dev/null || uname -n 2>/dev/null || echo unknown)"
   local config_name
   config_name="$(choose_config_file "$host_name")"
+  local flake_host="${config_name#configuration-}"
+  flake_host="${flake_host%.nix}"
 
-  local config_path="$repo_root/$config_name"
-  if [[ -f "/etc/nixos/$config_name" ]]; then
-    config_path="/etc/nixos/$config_name"
-  fi
-
-  echo "Using configuration: $config_path"
-  sudo nixos-rebuild switch --impure -I "nixos-config=$config_path"
+  echo "Using flake configuration: $flake_host"
+  sudo env NIX_CONFIG="experimental-features = nix-command flakes" \
+    nixos-rebuild switch --flake "$repo_root#$flake_host"
 }
 
 main "$@"

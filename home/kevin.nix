@@ -16,8 +16,10 @@
 
   programs.git = {
     enable = true;
-    userName = "Kevin Haffner";
-    userEmail = "khaffner@gmail.com";
+    settings.user = {
+      name = "Kevin Haffner";
+      email = "khaffner@gmail.com";
+    };
   };
 
   # Bash shell configuration
