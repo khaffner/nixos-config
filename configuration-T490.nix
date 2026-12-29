@@ -14,6 +14,7 @@
     ./modules/desktop.nix
     ./modules/hardware.nix
     ./modules/gaming.nix
+    ./modules/fingerprint.nix
     # ./modules/prost/prost.nix
   ];
 
