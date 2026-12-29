@@ -14,6 +14,12 @@
 
   programs.home-manager.enable = true;
 
+  programs.git = {
+    enable = true;
+    userName = "Kevin Haffner";
+    userEmail = "khaffner@gmail.com";
+  };
+
   # Bash shell configuration
   programs.bash = {
     enable = true;

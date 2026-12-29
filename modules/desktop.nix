@@ -22,10 +22,13 @@
 
   # Programs with dedicated modules
   programs.firefox.enable = true;
-  programs.vscode.enable = true;
 
   environment.systemPackages = with pkgs; [
+    (vscode.fhsWithPackages (ps: with ps; [
+      openssl
+    ]))
     vlc
+    discord
     gparted
     xarchiver
     fastfetch
@@ -34,10 +37,11 @@
     qbittorrent
     gnome-tweaks
     google-chrome
+    angryipscanner
     signal-desktop
     microsoft-edge
     wireguard-tools
-    bitwarden-desktop # Has EOL electron version, waiting for update
+    bitwarden-desktop
     nixos-artwork.wallpapers.binary-black
   ];
 }

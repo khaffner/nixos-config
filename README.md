@@ -24,7 +24,7 @@ sudo -i
 nix-shell -p git --run 'git clone https://github.com/khaffner/nixos-config /etc/nixos'
 
 # make the user able to edit files without sudo
-chown -R kevin:kevin /etc/nixos
+chown -R kevin /etc/nixos
 
 # apply the configuration (runs as root)
 nixos-rebuild switch -I nixos-config=/etc/nixos/configuration-STEAM.nix
