@@ -17,6 +17,7 @@
 
   # Nix store optimization and cleanup
   nix.settings.auto-optimise-store = true;  # Deduplicate files
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.gc = {
     automatic = true;
     dates = "weekly";                      # Run garbage collection weekly

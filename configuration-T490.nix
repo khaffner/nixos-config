@@ -8,14 +8,13 @@
 
 {
   imports = [
-    /etc/nixos/hosts/T490/hardware-configuration.nix
-    /etc/nixos/modules/common.nix
-    /etc/nixos/modules/gnome_light.nix
-    /etc/nixos/modules/desktop.nix
-    /etc/nixos/modules/hardware.nix
-    /etc/nixos/modules/gaming.nix
-    # /etc/nixos/modules/prost/prost.nix
-    <home-manager/nixos>
+    ./hosts/T490/hardware-configuration.nix
+    ./modules/common.nix
+    ./modules/gnome_light.nix
+    ./modules/desktop.nix
+    ./modules/hardware.nix
+    ./modules/gaming.nix
+    # ./modules/prost/prost.nix
   ];
 
   # Host-specific identity
