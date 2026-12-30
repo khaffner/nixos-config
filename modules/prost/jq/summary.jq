@@ -6,6 +6,11 @@ def pct(used; total): if total > 0 then ((used / total * 100) | round) else "-" 
   id: ((.deviceId // "-") | split("-")[0]),
   generatedAt: .generatedAt,
   age: (((now - (.generatedAt | fromdateiso8601)) / 60) | floor),
+  system_age_days: (
+    if (.systemActivatedAt | type) != "string" then "-"
+    else (((now - (.systemActivatedAt | fromdateiso8601)) / 86400) | floor)
+    end
+  ),
   os: ((row0(.queries.os_version) | "\(.name // "?") \(.version // "")") | gsub("\\s+$"; "")),
   kernel: (row0(.queries.kernel).version // "-"),
   up: (row0(.queries.uptime).days // "-"),

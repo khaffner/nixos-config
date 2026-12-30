@@ -116,6 +116,8 @@ collapsible.
 Load is the 1-minute load average divided by the number of logical CPUs, shown
 as a percentage. It reflects runnable/uninterruptible work, not CPU
 utilization, and can exceed 100%.
+System age is the number of days since the active NixOS system generation was
+last switched in. It does not check whether upstream updates are available.
 
 ```sh
 xdg-open /var/lib/prost/overview.html
@@ -177,6 +179,7 @@ of the report is still written.
   "name": "laptop",
   "hostname": "laptop",
   "deviceId": "full-Syncthing-device-ID",
+  "systemActivatedAt": "2026-10-21T09:00:00Z",
   "generatedAt": "2026-10-21T10:00:00Z",
   "queries": {
     "os_version": [ { "name": "NixOS", "version": "26.05 (Xantusia)", "platform": "nixos", "arch": "x86_64" } ],

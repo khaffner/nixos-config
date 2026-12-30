@@ -77,10 +77,11 @@ battery_sysfs_json() {
 }
 
 cmd_report() {
-  local device_id
+  local device_id system_activated_at
   api_setup
   device_id=$(api system/status --retry 30 --retry-delay 1 --retry-all-errors \
     | jq -er '.myID | select(type == "string" and length > 0)')
+  system_activated_at=$(date -u -d "@$(stat -c %Y /nix/var/nix/profiles/system)" +%Y-%m-%dT%H:%M:%SZ)
 
   mkdir -p "$PROST_REPORTS_DIR"
   tmp=$(mktemp -p "$PROST_REPORTS_DIR" ".$PROST_NAME.json.XXXXXX")
@@ -90,8 +91,9 @@ cmd_report() {
     --arg name "$PROST_NAME" \
     --arg hostname "$(uname -n)" \
     --arg deviceId "$device_id" \
+    --arg systemActivatedAt "$system_activated_at" \
     --arg generatedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    '{name: $name, hostname: $hostname, deviceId: $deviceId, generatedAt: $generatedAt, queries: {}}')
+    '{name: $name, hostname: $hostname, deviceId: $deviceId, systemActivatedAt: $systemActivatedAt, generatedAt: $generatedAt, queries: {}}')
 
   while IFS= read -r key; do
     sql=$(jq -r --arg k "$key" '.[$k]' "$PROST_QUERIES_FILE")
@@ -121,9 +123,9 @@ cmd_overview() {
     exit 1
   fi
   {
-    printf 'NAME\tID\tAGE_MIN\tOS\tKERNEL\tUP_DAYS\tLOAD%%\tMEM%%\tROOT%%\tBAT%%\tIPV4\n'
+    printf 'NAME\tID\tREPORT_MIN\tSYSTEM_DAYS\tOS\tKERNEL\tUP_DAYS\tLOAD%%\tMEM%%\tROOT%%\tBAT%%\tIPV4\n'
     jq -c -f "$PROST_SUMMARY_JQ" "${files[@]}" \
-      | jq -r '[.name, .id, .age, .os, .kernel, .up, .load, .mem, .disk, .battery, (.ipv4 | join(","))] | @tsv'
+      | jq -r '[.name, .id, .age, .system_age_days, .os, .kernel, .up, .load, .mem, .disk, .battery, (.ipv4 | join(","))] | @tsv'
   } | column -t -s $'\t'
 }
 

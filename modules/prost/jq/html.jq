@@ -11,7 +11,7 @@ def ports_cell:
   "<td class=\"list ports\">" + (map(port_group) | join("")) + "</td>";
 def row:
   "<tr class=\"\(if .age > 120 then "stale" else "" end)\">"
-  + (.name | cell) + (.id | cell) + (.age | cell) + (.os | cell) + (.kernel | cell)
+  + (.name | cell) + (.id | cell) + (.age | cell) + (.system_age_days | cell) + (.os | cell) + (.kernel | cell)
   + (.up | cell) + (.load | pct_cell) + (.mem | pct_cell) + (.disk | pct_cell) + (.battery | pct_cell)
   + (.ipv4 | list_cell) + (.ports | ports_cell)
   + "</tr>";
@@ -36,7 +36,7 @@ def row:
 <h1>&#127867; Prost</h1>
 <p>Generated \($generated) on \($host | @html). \(length) device(s). Name shown in red: report older than two hours.</p>
 <table><thead><tr>
-<th>Name</th><th>ID</th><th>Age (min)</th><th>OS</th><th>Kernel</th><th>Up (days)</th><th>Load</th><th>Mem</th><th>Root</th><th>Battery</th><th>IPv4</th><th>Listening ports</th>
+<th>Name</th><th>ID</th><th>Report age (min)</th><th>System age (days)</th><th>OS</th><th>Kernel</th><th>Up (days)</th><th>Load</th><th>Mem</th><th>Root</th><th>Battery</th><th>IPv4</th><th>Listening ports</th>
 </tr></thead><tbody>
 \(sort_by(.name) | map(row) | join("\n"))
 </tbody></table>
