@@ -21,7 +21,11 @@ def pct(used; total): if total > 0 then ((used / total * 100) | round) else "-" 
   ),
   mem: (row0(.queries.memory) | pct((.memory_total | num) - (.memory_available | num); (.memory_total | num))),
   disk: (([.queries.disks // [] | .[] | select(.path == "/")][0] // {}) | pct((.size_bytes | num) - (.available_bytes | num); (.size_bytes | num))),
-  ipv4: [.queries.interfaces // [] | .[] | select(.address | test("^[0-9.]+$")) | .address],
+  ipv4: (
+    [.queries.interfaces // [] | .[] | select(.address | test("^[0-9.]+$")) | .address]
+    + [.externalIpv4 | strings | select(length > 0)]
+    | unique
+  ),
   ports: [
     .queries.listening_ports // [] | .[] |
     {process: (.process // "?"), port: .port, protocol: .protocol}

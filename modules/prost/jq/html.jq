@@ -2,6 +2,9 @@ def cell: "<td>\(tostring | @html)</td>";
 def pct_cell:
   if . == "-" then "<td>-</td>"
   else "<td class=\"\(if . >= 90 then "bad" elif . >= 75 then "warn" else "" end)\">\(.)%</td>" end;
+def battery_pct_cell:
+  if . == "-" then "<td>-</td>"
+  else "<td class=\"\(if . <= 10 then "bad" elif . <= 25 then "warn" else "" end)\">\(.)%</td>" end;
 def list_cell: "<td class=\"list\">\(map(@html) | join("<br>"))</td>";
 def port_group:
   "<details><summary>\(.process | @html) (\(.ports | length))</summary><ul>"
@@ -12,7 +15,7 @@ def ports_cell:
 def row:
   "<tr class=\"\(if .age > 120 then "stale" else "" end)\">"
   + (.name | cell) + (.id | cell) + (.age | cell) + (.system_age_days | cell) + (.os | cell) + (.kernel | cell)
-  + (.up | cell) + (.load | pct_cell) + (.mem | pct_cell) + (.disk | pct_cell) + (.battery | pct_cell)
+  + (.up | cell) + (.load | pct_cell) + (.mem | pct_cell) + (.disk | pct_cell) + (.battery | battery_pct_cell)
   + (.ipv4 | list_cell) + (.ports | ports_cell)
   + "</tr>";
 "<!doctype html>

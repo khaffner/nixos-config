@@ -77,10 +77,28 @@ battery_sysfs_json() {
 }
 
 cmd_report() {
-  local device_id system_activated_at
+  local status device_id system_activated_at external_ipv4
   api_setup
-  device_id=$(api system/status --retry 30 --retry-delay 1 --retry-all-errors \
-    | jq -er '.myID | select(type == "string" and length > 0)')
+  status=$(api system/status --retry 30 --retry-delay 1 --retry-all-errors)
+  device_id=$(jq -er '.myID | select(type == "string" and length > 0)' <<<"$status")
+  external_ipv4=$(jq -r '
+    def valid_ipv4:
+      split(".") as $octets
+      | ($octets | length) == 4
+        and all($octets[]; (try tonumber catch -1) as $octet | $octet >= 0 and $octet <= 255);
+    [
+      .connectionServiceStatus // {}
+      | to_entries[]?
+      | .value.wanAddresses[]?
+      | try capture("^[^:]+://(?<address>[0-9.]+):[0-9]+$").address catch empty
+      | select(valid_ipv4 and . != "0.0.0.0")
+    ]
+    | unique
+    | first // empty
+  ' <<<"$status")
+  if [ -z "$external_ipv4" ]; then
+    echo "prost: Syncthing has not resolved an external IPv4 address" >&2
+  fi
   system_activated_at=$(date -u -d "@$(stat -c %Y /nix/var/nix/profiles/system)" +%Y-%m-%dT%H:%M:%SZ)
 
   mkdir -p "$PROST_REPORTS_DIR"
@@ -92,8 +110,9 @@ cmd_report() {
     --arg hostname "$(uname -n)" \
     --arg deviceId "$device_id" \
     --arg systemActivatedAt "$system_activated_at" \
+    --arg externalIpv4 "$external_ipv4" \
     --arg generatedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    '{name: $name, hostname: $hostname, deviceId: $deviceId, systemActivatedAt: $systemActivatedAt, generatedAt: $generatedAt, queries: {}}')
+    '{name: $name, hostname: $hostname, deviceId: $deviceId, systemActivatedAt: $systemActivatedAt, externalIpv4: (if $externalIpv4 == "" then null else $externalIpv4 end), generatedAt: $generatedAt, queries: {}}')
 
   while IFS= read -r key; do
     sql=$(jq -r --arg k "$key" '.[$k]' "$PROST_QUERIES_FILE")

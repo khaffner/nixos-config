@@ -109,10 +109,15 @@ A systemd path unit watches `/var/lib/prost/reports` and runs `prost html`
 whenever a file there changes, which keeps `/var/lib/prost/overview.html`
 current on every machine. The page is a single file with no external assets:
 a summary table (age, OS, kernel, uptime, load, memory, root disk, battery,
-short Syncthing device ID, IPv4 addresses, listening ports grouped by process)
+short Syncthing device ID, local and external IPv4 addresses, listening ports
+grouped by process)
 with stale devices and
-high usage highlighted. Port groups and each device's raw report are
-collapsible.
+high usage or low battery highlighted. Port groups and each device's raw
+report are collapsible.
+The external IPv4 address comes from Syncthing's WAN listener addresses,
+reusing its existing NAT/STUN discovery. Prost makes no separate external
+lookup; if Syncthing has not resolved an address, it is omitted and a warning
+is logged.
 Load is the 1-minute load average divided by the number of logical CPUs, shown
 as a percentage. It reflects runnable/uninterruptible work, not CPU
 utilization, and can exceed 100%.
@@ -180,6 +185,7 @@ of the report is still written.
   "hostname": "laptop",
   "deviceId": "full-Syncthing-device-ID",
   "systemActivatedAt": "2026-10-21T09:00:00Z",
+  "externalIpv4": "203.0.113.10",
   "generatedAt": "2026-10-21T10:00:00Z",
   "queries": {
     "os_version": [ { "name": "NixOS", "version": "26.05 (Xantusia)", "platform": "nixos", "arch": "x86_64" } ],
