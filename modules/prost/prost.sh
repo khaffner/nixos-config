@@ -10,7 +10,7 @@ Usage: prost <command>
   report                 Run the osquery queries now and write this device's report
   device-id              This device's Syncthing device ID
   discover-device        List device IDs and addresses in the LAN discovery cache
-  add-device NAME ID     Pair with another Prost device (run on both devices the first time)
+  add-device [NAME] ID   Pair with another Prost device (run on both devices the first time)
   remove-device NAME|ID  Unpair a device
   status                 Syncthing status: folder state, which devices are online, sync progress
   syncthing ARGS...      Run 'syncthing cli' against the Prost Syncthing instance
@@ -149,6 +149,10 @@ cmd_html() {
 cmd_add_device() {
   local name=$1 id=$2
   api_setup
+  if [ -z "$name" ]; then
+    name=$(api cluster/pending/devices | jq -r --arg id "$id" '.[$id].name // empty')
+    name=${name:-$id}
+  fi
   api config/devices -X POST --json "$(jq -n --arg id "$id" --arg name "$name" \
     '{deviceID: $id, name: $name, introducer: true}')" >/dev/null
   api "config/folders/$PROST_FOLDER_ID" \
@@ -235,7 +239,13 @@ case "${1:-}" in
   report)        cmd_report ;;
   device-id)     cmd_device_id ;;
   discover-device) cmd_discover_device ;;
-  add-device)    [ $# -eq 3 ] || { usage >&2; exit 2; }; cmd_add_device "$2" "$3" ;;
+  add-device)
+    case $# in
+      2) cmd_add_device "" "$2" ;;
+      3) cmd_add_device "$2" "$3" ;;
+      *) usage >&2; exit 2 ;;
+    esac
+    ;;
   remove-device) [ $# -eq 2 ] || { usage >&2; exit 2; }; cmd_remove_device "$2" ;;
   status)        cmd_status ;;
   syncthing)     shift; syncthing cli "--home=$PROST_SYNCTHING_DIR" "--gui-address=unix://$PROST_GUI_SOCKET" "$@" ;;

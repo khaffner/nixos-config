@@ -62,14 +62,17 @@ devices with each other:
 ```sh
 # on the laptop
 sudo prost discover-device  # show IDs currently in the LAN discovery cache
-sudo prost add-device server <the server's device ID>
+sudo prost add-device <the server's device ID>
 # on the server
-sudo prost add-device laptop <the laptop's device ID>
+sudo prost add-device <the laptop's device ID>
 ```
 
 `discover-device` lists the IDs and addresses currently in this Prost instance's
 local discovery cache. It is not a complete scan of every device on the LAN;
 devices may take a little time to appear, and the cache can be empty.
+The optional `NAME` in `prost add-device [NAME] ID` overrides the peer's name.
+Without it, Prost uses a name Syncthing has observed from a pending connection,
+or the device ID if no such name is available yet.
 
 Every paired device is marked as a Syncthing *introducer*, so from then on
 a new device only has to be paired with one existing device, in both
@@ -94,7 +97,7 @@ can still find configured peers through global discovery and relays.
 | `sudo prost report` | Generate this device's report now instead of waiting for the timer |
 | `sudo prost device-id` | This device's Syncthing ID |
 | `sudo prost discover-device` | List IDs and addresses in the local LAN discovery cache |
-| `sudo prost add-device NAME ID` | Pair with another Prost device |
+| `sudo prost add-device [NAME] ID` | Pair with another Prost device; infer NAME when possible |
 | `sudo prost remove-device NAME` | Unpair |
 | `sudo prost status` | Syncthing status: folder state, per device connected, address, last seen, sync completion |
 | `sudo prost syncthing ...` | `syncthing cli` against the Prost instance, e.g. `show connections` |
