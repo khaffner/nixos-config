@@ -105,8 +105,9 @@ A systemd path unit watches `/var/lib/prost/reports` and runs `prost html`
 whenever a file there changes, which keeps `/var/lib/prost/overview.html`
 current on every machine. The page is a single file with no external assets:
 a summary table (age, OS, kernel, uptime, load, memory, root disk, battery,
-IPv4 addresses, listening ports) with stale devices and high usage
-highlighted, plus each device's raw report in a collapsible section.
+IPv4 addresses, listening ports grouped by process) with stale devices and
+high usage highlighted. Port groups and each device's raw report are
+collapsible.
 
 ```sh
 xdg-open /var/lib/prost/overview.html
@@ -141,15 +142,22 @@ Everything has a default; set these only to change something.
 ### Built-in queries
 
 `osquery`, `system_info`, `os_version`, `kernel`, `uptime`, `load_average`,
-`memory`, `disks`, `interfaces`, `listening_ports`, `battery`. See
+`memory`, `disks`, `interfaces`, `listening_ports`. Battery data is read
+directly from `/sys/class/power_supply/BAT0` rather than through osquery. Its
+capacity, status, and cycle count come from sysfs; health is estimated as
+`energy_full / energy_full_design`, rounded to a percentage. See
 `prost/queries.nix` for the SQL. Add your own or drop one:
 
 ```nix
 services.prost.queries = {
   users = "SELECT username, uid, shell FROM users WHERE uid >= 1000;";
-  battery = null;
+  battery = null; # disable the sysfs collector
 };
 ```
+
+Set `services.prost.queries.battery` to an SQL string to replace the sysfs
+collector with a custom osquery query. If BAT0 is absent, the battery report
+is an empty list.
 
 A query that fails is recorded as `null` in the report and logged; the rest
 of the report is still written.

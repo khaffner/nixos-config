@@ -19,6 +19,63 @@ Reports live in $PROST_REPORTS_DIR. Pairings live in $PROST_SYNCTHING_DIR.
 USAGE
 }
 
+read_battery_attribute() {
+  local path=$1 value
+  if [ ! -e "$path" ]; then
+    return 0
+  fi
+  if [ ! -r "$path" ]; then
+    echo "prost: cannot read battery attribute $path" >&2
+    return 1
+  fi
+  if ! IFS= read -r value < "$path"; then
+    echo "prost: failed to read battery attribute $path" >&2
+    return 1
+  fi
+  printf '%s' "$value"
+}
+
+battery_sysfs_json() {
+  local dir=/sys/class/power_supply/BAT0 present capacity state cycle_count energy_full energy_full_design
+  if [ ! -d "$dir" ]; then
+    printf '[]'
+    return
+  fi
+
+  present=$(read_battery_attribute "$dir/present")
+  if [ "$present" = 0 ]; then
+    printf '[]'
+    return
+  fi
+
+  capacity=$(read_battery_attribute "$dir/capacity")
+  state=$(read_battery_attribute "$dir/status")
+  cycle_count=$(read_battery_attribute "$dir/cycle_count")
+  energy_full=$(read_battery_attribute "$dir/energy_full")
+  energy_full_design=$(read_battery_attribute "$dir/energy_full_design")
+
+  jq -n \
+    --arg capacity "$capacity" \
+    --arg state "$state" \
+    --arg cycle_count "$cycle_count" \
+    --arg energy_full "$energy_full" \
+    --arg energy_full_design "$energy_full_design" \
+    'def value_or_null: if . == "" then null else . end;
+    [{
+      percent_remaining: ($capacity | value_or_null),
+      state: ($state | value_or_null),
+      cycle_count: ($cycle_count | value_or_null),
+      health: (
+        ($energy_full | try tonumber catch null) as $full
+        | ($energy_full_design | try tonumber catch null) as $design
+        | if $full == null or $design == null or $design <= 0
+          then null
+          else ((100 * $full / $design | round) | tostring)
+          end
+      )
+    }]'
+}
+
 cmd_report() {
   mkdir -p "$PROST_REPORTS_DIR"
   tmp=$(mktemp -p "$PROST_REPORTS_DIR" ".$PROST_NAME.json.XXXXXX")
@@ -38,6 +95,11 @@ cmd_report() {
     fi
     report=$(jq --arg k "$key" --argjson r "$result" '.queries[$k] = $r' <<<"$report")
   done < <(jq -r 'keys[]' "$PROST_QUERIES_FILE")
+
+  if [ "$PROST_BATTERY_SYSFS" = 1 ]; then
+    battery=$(battery_sysfs_json)
+    report=$(jq --argjson r "$battery" '.queries.battery = $r' <<<"$report")
+  fi
 
   jq . <<<"$report" > "$tmp"
   chmod 0644 "$tmp"

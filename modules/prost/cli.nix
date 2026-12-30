@@ -26,6 +26,7 @@ let
       PROST_QUERIES_FILE=${queriesFile}
       PROST_SUMMARY_JQ=${summaryJq}
       PROST_HTML_JQ=${htmlJq}
+      PROST_BATTERY_SYSFS=${if cfg.queries ? battery then "0" else "1"}
       ${apiScript}
       ${builtins.readFile ./prost.sh}
     '';

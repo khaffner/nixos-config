@@ -3,11 +3,17 @@ def pct_cell:
   if . == "-" then "<td>-</td>"
   else "<td class=\"\(if . >= 90 then "bad" elif . >= 75 then "warn" else "" end)\">\(.)%</td>" end;
 def list_cell: "<td class=\"list\">\(map(@html) | join("<br>"))</td>";
+def port_group:
+  "<details><summary>\(.process | @html) (\(.ports | length))</summary><ul>"
+  + (.ports | map("<li>\(@html)</li>") | join(""))
+  + "</ul></details>";
+def ports_cell:
+  "<td class=\"list ports\">" + (map(port_group) | join("")) + "</td>";
 def row:
   "<tr class=\"\(if .age > 120 then "stale" else "" end)\">"
   + (.name | cell) + (.host | cell) + (.age | cell) + (.os | cell) + (.kernel | cell)
   + (.up | cell) + (.load | cell) + (.mem | pct_cell) + (.disk | pct_cell) + (.battery | cell)
-  + (.ipv4 | list_cell) + (.ports | list_cell)
+  + (.ipv4 | list_cell) + (.ports | ports_cell)
   + "</tr>";
 "<!doctype html>
 <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Prost</title>
@@ -21,6 +27,9 @@ def row:
   tr.stale td:first-child { color: #f48771; }
   td.warn { color: #e5c07b; } td.bad { color: #f48771; font-weight: 600; }
   td.list { font-family: monospace; font-size: 0.9em; }
+  td.ports details { margin: 0 0 .25em; }
+  td.ports summary { white-space: normal; }
+  td.ports ul { margin: .25em 0; padding-left: 1.5em; }
   details { margin-top: 1em; } summary { cursor: pointer; }
   pre { background: #252526; padding: 1em; overflow-x: auto; }
 </style></head><body>

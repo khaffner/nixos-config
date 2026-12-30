@@ -17,7 +17,6 @@
       disks = "SELECT path, device, type, blocks * blocks_size AS size_bytes, blocks_available * blocks_size AS available_bytes FROM mounts WHERE blocks > 0 AND (device LIKE '/dev/%' OR type IN ('zfs', 'btrfs')) ORDER BY path;";
       interfaces = "SELECT interface, address, mask FROM interface_addresses WHERE interface != 'lo' ORDER BY interface;";
       listening_ports = "SELECT p.port, CASE p.protocol WHEN 6 THEN 'tcp' WHEN 17 THEN 'udp' ELSE p.protocol END AS protocol, p.address, pr.name AS process FROM listening_ports p LEFT JOIN processes pr ON p.pid = pr.pid WHERE p.port > 0 AND p.address NOT IN ('127.0.0.1', '::1') ORDER BY p.port;";
-      battery = "SELECT percent_remaining, state, cycle_count, health FROM battery;";
     };
   };
 }
