@@ -9,6 +9,7 @@ Usage: prost <command>
   html [FILE]            Write an HTML overview of all devices (default $PROST_STATE_DIR/overview.html)
   report                 Run the osquery queries now and write this device's report
   device-id              This device's Syncthing device ID
+  discover-device        List device IDs and addresses in the LAN discovery cache
   add-device NAME ID     Pair with another Prost device (run on both devices the first time)
   remove-device NAME|ID  Unpair a device
   status                 Syncthing status: folder state, which devices are online, sync progress
@@ -144,11 +145,26 @@ cmd_device_id() {
   api system/status | jq -r .myID
 }
 
+cmd_discover_device() {
+  local discoveries
+  api_setup
+  discoveries=$(api system/discovery)
+  if [ "$(jq 'length' <<<"$discoveries")" -eq 0 ]; then
+    echo "No devices in the local discovery cache."
+    return
+  fi
+  {
+    printf 'DEVICE_ID\tADDRESSES\n'
+    jq -r 'to_entries[] | [.key, (.value | join(", "))] | @tsv' <<<"$discoveries"
+  } | column -t -s $'\t'
+}
+
 case "${1:-}" in
   overview)      cmd_overview ;;
   html)          cmd_html "${2:-}" ;;
   report)        cmd_report ;;
   device-id)     cmd_device_id ;;
+  discover-device) cmd_discover_device ;;
   add-device)    [ $# -eq 3 ] || { usage >&2; exit 2; }; cmd_add_device "$2" "$3" ;;
   remove-device) [ $# -eq 2 ] || { usage >&2; exit 2; }; cmd_remove_device "$2" ;;
   status)        cmd_status ;;
