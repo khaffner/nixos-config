@@ -15,7 +15,7 @@
     ./modules/hardware.nix
     ./modules/gaming.nix
     ./modules/fingerprint.nix
-    # ./modules/prost/prost.nix
+    ./modules/prost/prost.nix
   ];
 
   # Host-specific identity
