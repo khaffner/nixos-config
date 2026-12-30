@@ -12,7 +12,7 @@ def ports_cell:
 def row:
   "<tr class=\"\(if .age > 120 then "stale" else "" end)\">"
   + (.name | cell) + (.id | cell) + (.age | cell) + (.os | cell) + (.kernel | cell)
-  + (.up | cell) + (.load | pct_cell) + (.mem | pct_cell) + (.disk | pct_cell) + (.battery | cell)
+  + (.up | cell) + (.load | pct_cell) + (.mem | pct_cell) + (.disk | pct_cell) + (.battery | pct_cell)
   + (.ipv4 | list_cell) + (.ports | ports_cell)
   + "</tr>";
 "<!doctype html>

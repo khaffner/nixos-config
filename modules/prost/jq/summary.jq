@@ -26,5 +26,5 @@ def pct(used; total): if total > 0 then ((used / total * 100) | round) else "-" 
       process: .[0].process,
       ports: ([.[] | "\(.port)/\(.protocol)"] | unique)
     }),
-  battery: (row0(.queries.battery).percent_remaining // "-")
+  battery: ((row0(.queries.battery).percent_remaining | tonumber?) // "-")
 }
