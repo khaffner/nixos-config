@@ -217,7 +217,15 @@ cmd_discover_device() {
   fi
   {
     printf 'DEVICE_ID\tADDRESSES\n'
-    jq -r 'to_entries[] | [.key, (.value | join(", "))] | @tsv' <<<"$discoveries"
+    jq -r '
+      def addresses:
+        (if type == "object" then (.addresses // [])
+         elif type == "array" then .
+         else []
+         end)
+        | map(select(type == "string" and . != ""));
+      to_entries[] | [.key, (.value | addresses | join(", "))] | @tsv
+    ' <<<"$discoveries"
   } | column -t -s $'\t'
 }
 
