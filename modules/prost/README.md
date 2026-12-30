@@ -109,9 +109,13 @@ A systemd path unit watches `/var/lib/prost/reports` and runs `prost html`
 whenever a file there changes, which keeps `/var/lib/prost/overview.html`
 current on every machine. The page is a single file with no external assets:
 a summary table (age, OS, kernel, uptime, load, memory, root disk, battery,
-IPv4 addresses, listening ports grouped by process) with stale devices and
+short Syncthing device ID, IPv4 addresses, listening ports grouped by process)
+with stale devices and
 high usage highlighted. Port groups and each device's raw report are
 collapsible.
+Load is the 1-minute load average divided by the number of logical CPUs, shown
+as a percentage. It reflects runnable/uninterruptible work, not CPU
+utilization, and can exceed 100%.
 
 ```sh
 xdg-open /var/lib/prost/overview.html
@@ -172,6 +176,7 @@ of the report is still written.
 {
   "name": "laptop",
   "hostname": "laptop",
+  "deviceId": "full-Syncthing-device-ID",
   "generatedAt": "2026-10-21T10:00:00Z",
   "queries": {
     "os_version": [ { "name": "NixOS", "version": "26.05 (Xantusia)", "platform": "nixos", "arch": "x86_64" } ],

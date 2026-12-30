@@ -3,13 +3,17 @@ def num: tonumber? // 0;
 def pct(used; total): if total > 0 then ((used / total * 100) | round) else "-" end;
 {
   name: .name,
-  host: .hostname,
+  id: ((.deviceId // "-") | split("-")[0]),
   generatedAt: .generatedAt,
   age: (((now - (.generatedAt | fromdateiso8601)) / 60) | floor),
   os: ((row0(.queries.os_version) | "\(.name // "?") \(.version // "")") | gsub("\\s+$"; "")),
   kernel: (row0(.queries.kernel).version // "-"),
   up: (row0(.queries.uptime).days // "-"),
-  load: (([.queries.load_average // [] | .[] | select(.period == "1m") | .average][0]) // "-"),
+  load: (
+    ([.queries.load_average // [] | .[] | select(.period == "1m") | (.average | tonumber?)][0]) as $average
+    | (row0(.queries.system_info).cpu_logical_cores | num) as $cores
+    | if $average == null or $cores <= 0 then "-" else pct($average; $cores) end
+  ),
   mem: (row0(.queries.memory) | pct((.memory_total | num) - (.memory_available | num); (.memory_total | num))),
   disk: (([.queries.disks // [] | .[] | select(.path == "/")][0] // {}) | pct((.size_bytes | num) - (.available_bytes | num); (.size_bytes | num))),
   ipv4: [.queries.interfaces // [] | .[] | select(.address | test("^[0-9.]+$")) | .address],
