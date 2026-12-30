@@ -14,6 +14,7 @@
     ./modules/desktop.nix
     ./modules/hardware.nix
     ./modules/gaming.nix
+    ./modules/prost/prost.nix
     # ./modules/fingerprint-mafp8800.nix # Temporary until proper/native support
   ];
 
