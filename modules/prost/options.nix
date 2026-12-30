@@ -55,8 +55,8 @@
 
       openFirewall = lib.mkOption {
         type = lib.types.bool;
-        default = false;
-        description = "Open the sync and LAN discovery ports in the firewall. Not required: devices also find each other through global discovery and relays.";
+        default = true;
+        description = "Open the sync and LAN discovery ports in the firewall. Disable to keep them closed; configured peers can still connect through global discovery and relays.";
       };
     };
   };

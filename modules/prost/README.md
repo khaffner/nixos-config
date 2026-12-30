@@ -80,9 +80,10 @@ sudo prost status           # folder state, who is online, sync progress
 sudo prost remove-device laptop  # unpair
 ```
 
-Devices find each other through Syncthing's global discovery and relays, so
-no ports need to be opened. For direct LAN connections set
-`services.prost.syncthing.openFirewall = true;`.
+Prost opens its sync and LAN discovery ports in the NixOS firewall by default
+for direct LAN connections. Set
+`services.prost.syncthing.openFirewall = false;` to keep them closed; devices
+can still find configured peers through global discovery and relays.
 
 ## Commands
 
@@ -135,7 +136,7 @@ Everything has a default; set these only to change something.
 | `services.prost.queries` | built-ins | osquery SQL by name, merged with the built-in set. `null` removes a built-in |
 | `services.prost.syncthing.port` | `22001` | Sync port. Not 22000, so it does not clash with a regular Syncthing |
 | `services.prost.syncthing.discoveryPort` | `21028` | LAN discovery port. Not 21027, for the same reason |
-| `services.prost.syncthing.openFirewall` | `false` | Open the two ports above |
+| `services.prost.syncthing.openFirewall` | `true` | Open the sync and LAN discovery ports above |
 | `services.prost.osqueryPackage` | `pkgs.osquery` | |
 | `services.prost.syncthingPackage` | `pkgs.syncthing` | |
 
